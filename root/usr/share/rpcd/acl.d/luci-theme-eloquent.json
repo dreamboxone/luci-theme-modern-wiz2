@@ -7,8 +7,9 @@
 			},
 			"ubus": {
 				"file": [ "read" ],
+				"iwinfo": [ "assoclist" ],
 				"luci": [ "getRealtimeStats", "getMountPoints", "getBuiltinEthernetPorts" ],
-				"luci-rpc": [ "getNetworkDevices", "getDHCPLeases" ],
+				"luci-rpc": [ "getNetworkDevices", "getDHCPLeases", "getWirelessDevices" ],
 				"mwan3": [ "status" ],
 				"network.interface": [ "dump" ],
 				"system": [ "board", "info" ]

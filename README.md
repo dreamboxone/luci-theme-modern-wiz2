@@ -15,7 +15,8 @@ of the stock CSS.
   into a bottom tab bar, and a section's pages open in a sheet above it.
 - **Redesigned login page.**
 - **Status > Overview dashboard** placed above LuCI's stock sections:
-  - a headline with uplink state and the number of DHCP clients,
+  - a headline with uplink state and the number of connected devices
+    (DHCP clients and Wi-Fi clients),
   - one row per WAN uplink with a live download/upload graph,
   - system, memory and storage, ports and networks cards.
 - **Restyled LuCI widgets:** tabs, tables, forms, dropdowns, buttons,
@@ -90,7 +91,7 @@ uci set luci.main.mediaurlbase=/luci-static/bootstrap && uci commit luci
 | `/lib/upgrade/keep.d/luci-theme-eloquent` | keeps the theme across `sysupgrade` |
 
 The ACL grants read access to interface status, device counters, DHCP
-leases, mount points, board and system info, mwan3 status and the CPU
+leases, the list of Wi-Fi clients, mount points, board and system info, mwan3 status and the CPU
 temperature file. It grants no write access.
 
 ## Building as an OpenWrt package

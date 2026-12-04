@@ -44,8 +44,6 @@ ssh "$R" '
 				|| bad "LuCI login page does not reference eloquent.css"
 			echo "$page" | grep -q "elq-login-card" && ok "login form rendered" \
 				|| bad "login form missing from the page (template error?)"
-		else
-			echo "  info  curl not installed; skipping the login page check"
 		fi
 		uclient-fetch -q -O /dev/null http://127.0.0.1/luci-static/eloquent/eloquent.css 2>/dev/null \
 			&& ok "web server serves the theme stylesheet" || bad "theme stylesheet not reachable over HTTP"
@@ -59,3 +57,34 @@ ssh "$R" '
 
 	exit $fail
 '
+rc=$?
+
+# Stock OpenWrt has no curl. The login page is then fetched from this
+# computer instead, over the same address used for SSH.
+if [ "$(ssh "$R" '[ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/eloquent ] && ! command -v curl >/dev/null 2>&1 && echo yes')" = yes ]; then
+	host="${R#*@}"
+
+	if command -v curl >/dev/null 2>&1; then
+		page=$(curl -s -m 10 "http://$host/cgi-bin/luci/" 2>/dev/null)
+		[ -n "$page" ] || page=$(curl -sk -m 10 "https://$host/cgi-bin/luci/" 2>/dev/null)
+
+		if [ -z "$page" ]; then
+			echo "  info  no curl on the router and LuCI is not reachable at $host from here; login page not checked"
+		else
+			if echo "$page" | grep -q "eloquent.css"; then
+				echo "  ok    LuCI serves the login page with the theme"
+			else
+				echo "  FAIL  LuCI login page does not reference eloquent.css"; rc=1
+			fi
+			if echo "$page" | grep -q "elq-login-card"; then
+				echo "  ok    login form rendered"
+			else
+				echo "  FAIL  login form missing from the page (template error?)"; rc=1
+			fi
+		fi
+	else
+		echo "  info  curl not installed here or on the router; login page not checked"
+	fi
+fi
+
+exit $rc

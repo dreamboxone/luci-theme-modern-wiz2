@@ -18,6 +18,8 @@ const callBoard = rpc.declare({ object: 'system', method: 'board' });
 const callInfo = rpc.declare({ object: 'system', method: 'info' });
 const callPorts = rpc.declare({ object: 'luci', method: 'getBuiltinEthernetPorts', expect: { result: [] } });
 const callMounts = rpc.declare({ object: 'luci', method: 'getMountPoints', expect: { result: [] } });
+const callWireless = rpc.declare({ object: 'luci-rpc', method: 'getWirelessDevices', expect: { '': {} } });
+const callAssoc = rpc.declare({ object: 'iwinfo', method: 'assoclist', params: [ 'device' ], expect: { results: [] } });
 const callMwan = rpc.declare({ object: 'mwan3', method: 'status', params: [ 'section' ], expect: { '': {} } });
 const callRealtime = rpc.declare({
 	object: 'luci',
@@ -32,6 +34,7 @@ const PROTO = { pppoe: 'PPPoE', dhcp: 'DHCP', static: 'Static', dhcpv6: 'DHCPv6'
 const PSEUDO_FS = { tmpfs: 1, udev: 1, devtmpfs: 1, proc: 1, sysfs: 1, cgroup: 1, cgroup2: 1 };
 
 const ownHistory = {};       /* device -> samples, used when luci-bwc data is unavailable */
+const apCache = { names: [], at: 0 };   /* access point interfaces, looked up once a minute */
 
 function duration(sec) {
 	sec = Math.max(0, Math.floor(Number(sec) || 0));
@@ -167,19 +170,22 @@ function hasDefaultRoute(iface) {
 	return (iface.route || []).some(function(r) { return r.target === '0.0.0.0' && r.mask === 0 });
 }
 
-function findWans(interfaces) {
-	const seen = {}, wans = [];
+function looksWan(name) {
+	return /^(wan|wwan|modem|pppoe)/i.test(name) && !/6$/.test(name);
+}
 
-	interfaces.forEach(function(iface) {
+function findWans(data) {
+	const seen = {};
+	let wans = [];
+
+	data.interfaces.forEach(function(iface) {
 		const name = iface.interface;
 		const dev = iface.device || iface.l3_device;
 
 		if (name === 'loopback' || iface.proto === 'none' || iface.proto === 'dhcpv6')
 			return;
 
-		const looksWan = /^(wan|wwan|modem|pppoe)/i.test(name) && !/6$/.test(name);
-
-		if (!(iface.up && hasDefaultRoute(iface)) && !looksWan)
+		if (!(iface.up && hasDefaultRoute(iface)) && !looksWan(name))
 			return;
 
 		if (dev && seen[dev])
@@ -191,7 +197,88 @@ function findWans(interfaces) {
 		wans.push(iface);
 	});
 
+	/* An access point or switch reaches the internet through its LAN and
+	   leaves the WAN port unused. Without mwan3, a WAN that is down and has
+	   no cable is left out when another interface already is the uplink. */
+	const online = wans.some(function(w) { return w.up && hasDefaultRoute(w) });
+	const mwan = data.mwan && Object.keys(data.mwan).length > 0;
+
+	if (online && !mwan)
+		wans = wans.filter(function(w) {
+			const dev = data.netdevs[w.device || w.l3_device];
+			return w.up || !(dev && dev.link && dev.link.carrier === false);
+		});
+
 	return wans;
+}
+
+/* Wi-Fi clients of this device's access points: MAC addresses in upper case */
+function loadStations() {
+	const now = Date.now();
+	let names;
+
+	if (apCache.at && now - apCache.at < 60000)
+		names = Promise.resolve(apCache.names);
+	else
+		names = L.resolveDefault(callWireless(), {}).then(function(radios) {
+			const list = [];
+
+			Object.keys(radios || {}).forEach(function(r) {
+				(radios[r].interfaces || []).forEach(function(i) {
+					if (i.ifname && i.config && i.config.mode === 'ap')
+						list.push(i.ifname);
+				});
+			});
+
+			apCache.names = list;
+			apCache.at = now;
+
+			return list;
+		});
+
+	return names.then(function(list) {
+		return Promise.all(list.map(function(ifname) {
+			return L.resolveDefault(callAssoc(ifname), []);
+		}));
+	}).then(function(lists) {
+		const macs = [];
+
+		lists.forEach(function(stations) {
+			(Array.isArray(stations) ? stations : []).forEach(function(s) {
+				if (s && s.mac)
+					macs.push(String(s.mac).toUpperCase());
+			});
+		});
+
+		return macs;
+	});
+}
+
+/* DHCP clients and Wi-Fi clients, each device counted once */
+function countDevices(data) {
+	const seen = {};
+	let n = 0;
+
+	(data.leases.dhcp_leases || []).forEach(function(l) {
+		const mac = l.macaddr ? String(l.macaddr).toUpperCase() : null;
+
+		if (mac && seen[mac])
+			return;
+
+		if (mac)
+			seen[mac] = true;
+
+		n++;
+	});
+
+	(data.stations || []).forEach(function(mac) {
+		if (!seen[mac]) {
+			seen[mac] = true;
+			n++;
+		}
+	});
+
+	return n;
 }
 
 function loadHistory(dev, netdevs) {
@@ -230,14 +317,15 @@ function loadAll() {
 		L.resolveDefault(callPorts(), []),
 		L.resolveDefault(callMounts(), []),
 		L.resolveDefault(callMwan('policies'), {}),
-		L.resolveDefault(fs.read('/sys/class/thermal/thermal_zone0/temp'), null)
+		L.resolveDefault(fs.read('/sys/class/thermal/thermal_zone0/temp'), null),
+		loadStations().catch(function() { return [] })
 	]).then(function(d) {
 		const data = {
 			interfaces: d[0], netdevs: d[1], leases: d[2], board: d[3], info: d[4],
-			ports: d[5], mounts: d[6], mwan: d[7], temp: d[8]
+			ports: d[5], mounts: d[6], mwan: d[7], temp: d[8], stations: d[9]
 		};
 
-		data.wans = findWans(data.interfaces);
+		data.wans = findWans(data);
 
 		return Promise.all(data.wans.map(function(wan) {
 			const dev = wan.device || wan.l3_device;
@@ -252,7 +340,7 @@ function loadAll() {
 function renderHeadline(data) {
 	const total = data.wans.length;
 	const online = data.wans.filter(function(w) { return w.up }).length;
-	const devices = (data.leases.dhcp_leases || []).length;
+	const devices = countDevices(data);
 	const parts = [];
 
 	if (total == 0)
@@ -402,7 +490,11 @@ function renderPorts(data) {
 function renderNetworks(data) {
 	const wanNames = {};
 
-	data.wans.forEach(function(w) { wanNames[w.interface] = true });
+	/* a LAN that is also the uplink (access point, switch) stays listed */
+	data.wans.forEach(function(w) {
+		if (looksWan(w.interface) || w.proto !== 'static')
+			wanNames[w.interface] = true;
+	});
 
 	const nets = data.interfaces.filter(function(i) {
 		return i.interface !== 'loopback' && !wanNames[i.interface] && (i['ipv4-address'] || []).length;
