@@ -135,6 +135,18 @@ return baseclass.extend({
 				this.closeGroups(null);
 		});
 
+		/* crossing the breakpoint: expand the current section in the
+		   sidebar, or close everything when it becomes the bottom bar */
+		window.matchMedia('(max-width: 854px)').addEventListener('change', (mq) => {
+			this.closeGroups(null);
+
+			if (!mq.matches)
+				container.querySelectorAll('.elq-group.active').forEach((g) => {
+					if (g.querySelector('.elq-subs'))
+						g.classList.add('open');
+				});
+		});
+
 		container.style.display = '';
 	},
 

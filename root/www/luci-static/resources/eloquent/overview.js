@@ -456,6 +456,12 @@ return baseclass.extend({
 
 		view.parentNode.insertBefore(dash, view);
 
+		/* the stock page title ("Status") is replaced by the headline */
+		const title = dash.previousElementSibling;
+
+		if (title && title.tagName == 'H2')
+			title.style.display = 'none';
+
 		const refresh = function() {
 			return loadAll().then(function(data) {
 				dom.content(dash, render(data));
