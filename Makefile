@@ -1,12 +1,12 @@
 #
-# OpenWrt package definition, for building luci-theme-eloquent inside the
-# LuCI feed (copy this directory to feeds/luci/themes/luci-theme-eloquent).
+# OpenWrt package definition, for building luci-theme-modern-wiz inside the
+# LuCI feed (copy this directory to feeds/luci/themes/luci-theme-modern-wiz).
 # For a quick install over SSH use ./install.sh instead.
 #
 
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=Eloquent theme (a wrapper around the Bootstrap theme)
+LUCI_TITLE:=Modern Wiz theme (a wrapper around the Bootstrap theme)
 LUCI_DEPENDS:=+luci-base +luci-theme-bootstrap
 LUCI_PKGARCH:=all
 

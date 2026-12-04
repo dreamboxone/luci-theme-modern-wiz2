@@ -1,5 +1,5 @@
 {#
- luci-theme-eloquent. Derived from luci-theme-bootstrap's footer.ut,
+ luci-theme-modern-wiz. Derived from luci-theme-bootstrap's footer.ut,
  Copyright 2022 Jo-Philipp Wich <jo@mein.io>
  Licensed to the public under the Apache License 2.0.
 -#}
@@ -21,7 +21,7 @@
 				</footer>
 			</div>
 		</div>
-		<script>L.require('menu-eloquent')</script>
+		<script>L.require('menu-modern-wiz')</script>
 		{% endif %}
 	</body>
 </html>

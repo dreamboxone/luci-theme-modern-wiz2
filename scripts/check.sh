@@ -1,5 +1,5 @@
 #!/bin/sh
-# Verify an installation of luci-theme-eloquent.
+# Verify an installation of luci-theme-modern-wiz.
 #
 #   scripts/check.sh [user@host]
 #
@@ -14,38 +14,38 @@ ssh "$R" '
 	bad() { echo "  FAIL  $1"; fail=1; }
 
 	for f in \
-		/usr/share/ucode/luci/template/themes/eloquent/header.ut \
-		/usr/share/ucode/luci/template/themes/eloquent/footer.ut \
-		/usr/share/ucode/luci/template/themes/eloquent/sysauth.ut \
-		/www/luci-static/eloquent/eloquent.css \
-		/www/luci-static/eloquent/logo.svg \
-		/www/luci-static/eloquent/fonts/figtree-latin-wght-normal.woff2 \
-		/www/luci-static/resources/menu-eloquent.js \
-		/www/luci-static/resources/eloquent/overview.js \
-		/usr/share/rpcd/acl.d/luci-theme-eloquent.json \
+		/usr/share/ucode/luci/template/themes/modern-wiz/header.ut \
+		/usr/share/ucode/luci/template/themes/modern-wiz/footer.ut \
+		/usr/share/ucode/luci/template/themes/modern-wiz/sysauth.ut \
+		/www/luci-static/modern-wiz/modern-wiz.css \
+		/www/luci-static/modern-wiz/logo.svg \
+		/www/luci-static/modern-wiz/fonts/figtree-latin-wght-normal.woff2 \
+		/www/luci-static/resources/menu-modern-wiz.js \
+		/www/luci-static/resources/modern-wiz/overview.js \
+		/usr/share/rpcd/acl.d/luci-theme-modern-wiz.json \
 		/www/luci-static/bootstrap/cascade.css
 	do
 		[ -s "$f" ] && ok "$f" || bad "$f missing"
 	done
 
-	[ "$(uci -q get luci.themes.Eloquent)" = /luci-static/eloquent ] \
+	[ "$(uci -q get luci.themes.ModernWiz)" = /luci-static/modern-wiz ] \
 		&& ok "theme registered" || bad "theme not registered in /etc/config/luci"
 	echo "  info  active theme: $(uci -q get luci.main.mediaurlbase)"
 
-	jsonfilter -i /usr/share/rpcd/acl.d/luci-theme-eloquent.json -e "@" >/dev/null 2>&1 \
+	jsonfilter -i /usr/share/rpcd/acl.d/luci-theme-modern-wiz.json -e "@" >/dev/null 2>&1 \
 		&& ok "ACL file parses" || bad "ACL file is not valid JSON"
 
-	if [ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/eloquent ]; then
+	if [ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/modern-wiz ]; then
 		# LuCI answers the login page with HTTP 403, which uclient-fetch
 		# treats as a failure, so the page itself is only checked with curl.
 		if command -v curl >/dev/null 2>&1; then
 			page=$(curl -s http://127.0.0.1/cgi-bin/luci/)
-			echo "$page" | grep -q "eloquent.css" && ok "LuCI serves the login page with the theme" \
-				|| bad "LuCI login page does not reference eloquent.css"
-			echo "$page" | grep -q "elq-login-card" && ok "login form rendered" \
+			echo "$page" | grep -q "modern-wiz.css" && ok "LuCI serves the login page with the theme" \
+				|| bad "LuCI login page does not reference modern-wiz.css"
+			echo "$page" | grep -q "mwz-login-card" && ok "login form rendered" \
 				|| bad "login form missing from the page (template error?)"
 		fi
-		uclient-fetch -q -O /dev/null http://127.0.0.1/luci-static/eloquent/eloquent.css 2>/dev/null \
+		uclient-fetch -q -O /dev/null http://127.0.0.1/luci-static/modern-wiz/modern-wiz.css 2>/dev/null \
 			&& ok "web server serves the theme stylesheet" || bad "theme stylesheet not reachable over HTTP"
 	fi
 
@@ -61,7 +61,7 @@ rc=$?
 
 # Stock OpenWrt has no curl. The login page is then fetched from this
 # computer instead, over the same address used for SSH.
-if [ "$(ssh "$R" '[ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/eloquent ] && ! command -v curl >/dev/null 2>&1 && echo yes')" = yes ]; then
+if [ "$(ssh "$R" '[ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/modern-wiz ] && ! command -v curl >/dev/null 2>&1 && echo yes')" = yes ]; then
 	host="${R#*@}"
 
 	if command -v curl >/dev/null 2>&1; then
@@ -71,12 +71,12 @@ if [ "$(ssh "$R" '[ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/eloque
 		if [ -z "$page" ]; then
 			echo "  info  no curl on the router and LuCI is not reachable at $host from here; login page not checked"
 		else
-			if echo "$page" | grep -q "eloquent.css"; then
+			if echo "$page" | grep -q "modern-wiz.css"; then
 				echo "  ok    LuCI serves the login page with the theme"
 			else
-				echo "  FAIL  LuCI login page does not reference eloquent.css"; rc=1
+				echo "  FAIL  LuCI login page does not reference modern-wiz.css"; rc=1
 			fi
-			if echo "$page" | grep -q "elq-login-card"; then
+			if echo "$page" | grep -q "mwz-login-card"; then
 				echo "  ok    login form rendered"
 			else
 				echo "  FAIL  login form missing from the page (template error?)"; rc=1

@@ -1,5 +1,5 @@
 {#
- luci-theme-eloquent: a wrapper theme on top of luci-theme-bootstrap.
+ luci-theme-modern-wiz: a wrapper theme on top of luci-theme-bootstrap.
  Derived from luci-theme-bootstrap's header.ut:
    Copyright 2008 Steven Barth <steven@midlink.org>
    Copyright 2012 David Menting <david@nut-bolt.nl>
@@ -11,7 +11,7 @@
 	import { getuid, getspnam } from 'luci.core';
 
 	const boardinfo = ubus.call('system', 'board');
-	const elqv = '1.0.0';
+	const mwzv = '1.0.0';
 	const bootstrap = replace(media, /\/[^\/]+$/, '/bootstrap');
 
 	http.prepare_content('text/html; charset=UTF-8');
@@ -29,20 +29,20 @@
 
 				function apply() {
 					var pref = null;
-					try { pref = localStorage.getItem('elq-dark') } catch (e) {}
+					try { pref = localStorage.getItem('mwz-dark') } catch (e) {}
 					root.setAttribute('data-darkmode', pref != null ? pref : String(mq.matches));
 				}
 
 				mq.addEventListener('change', apply);
-				window.elqApplyDarkMode = apply;
+				window.mwzApplyDarkMode = apply;
 				apply();
 			})();
 		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="darkreader-lock">
-		<link rel="stylesheet" href="{{ bootstrap }}/cascade.css?v={{ elqv }}">
-		<link rel="stylesheet" media="only screen and (max-width: 600px)" href="{{ bootstrap }}/mobile.css?v={{ elqv }}">
-		<link rel="stylesheet" href="{{ media }}/eloquent.css?v={{ elqv }}">
+		<link rel="stylesheet" href="{{ bootstrap }}/cascade.css?v={{ mwzv }}">
+		<link rel="stylesheet" media="only screen and (max-width: 600px)" href="{{ bootstrap }}/mobile.css?v={{ mwzv }}">
+		<link rel="stylesheet" href="{{ media }}/modern-wiz.css?v={{ mwzv }}">
 		<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
 		{% if (node?.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
@@ -51,27 +51,27 @@
 		<style title="text/css">{{ css }}</style>
 		{% endif %}
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
-		<script src="{{ resource }}/cbi.js?v={{ elqv }}"></script>
+		<script src="{{ resource }}/cbi.js?v={{ mwzv }}"></script>
 	</head>
 
-	<body class="elq lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
-		<div class="elq-aurora" aria-hidden="true"></div>
+	<body class="mwz lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+		<div class="mwz-aurora" aria-hidden="true"></div>
 		{% if (!blank_page): %}
-		<div class="elq-shell">
-			<aside class="elq-side">
-				<a class="elq-brand" href="/">
+		<div class="mwz-shell">
+			<aside class="mwz-side">
+				<a class="mwz-brand" href="/">
 					<strong>{{ striptags(boardinfo.hostname ?? '?') }}</strong>
 					<small>{{ striptags(boardinfo.model ?? '') }}</small>
 				</a>
 				<nav id="mainmenu" aria-label="{{ _('Navigation') }}" style="display:none"></nav>
 			</aside>
 
-			<div class="elq-main">
+			<div class="mwz-main">
 				<header>
-					<a class="elq-brand-m" href="/">{{ striptags(boardinfo.hostname ?? '?') }}</a>
-					<div id="elq-crumbs" class="elq-crumbs"></div>
+					<a class="mwz-brand-m" href="/">{{ striptags(boardinfo.hostname ?? '?') }}</a>
+					<div id="mwz-crumbs" class="mwz-crumbs"></div>
 					<div id="indicators" class="pull-right"></div>
-					<button type="button" id="elq-dark" class="elq-iconbtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+					<button type="button" id="mwz-dark" class="mwz-iconbtn" aria-label="Toggle dark mode" title="Toggle dark mode">
 						<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 					</button>
 				</header>

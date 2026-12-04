@@ -1,5 +1,5 @@
 {#
- luci-theme-eloquent login page. Derived from luci-theme-bootstrap's sysauth.ut,
+ luci-theme-modern-wiz login page. Derived from luci-theme-bootstrap's sysauth.ut,
  Copyright 2022 Jo-Philipp Wich <jo@mein.io>
  Licensed to the public under the Apache License 2.0.
 -#}
@@ -10,16 +10,16 @@
 
 {% include('header', { blank_page: true }) %}
 
-<div class="elq-login">
-	<div class="elq-brand">
+<div class="mwz-login">
+	<div class="mwz-brand">
 		<strong>{{ striptags(board?.hostname ?? '?') }}</strong>
 		<small>{{ striptags(board?.model ?? '') }}{% if (board?.release?.version): %} · {{ striptags(board.release.distribution ?? '') }} {{ striptags(board.release.version) }}{% endif %}</small>
 	</div>
 
-	<div class="elq-login-body">
+	<div class="mwz-login-body">
 		<h1>Your network, <span class="grad">calmly</span> under <span class="grad">control.</span></h1>
 
-		<form method="post" class="elq-login-card">
+		<form method="post" class="mwz-login-card">
 			<div>
 				<h2>{{ _('Authorization Required') }}</h2>
 				<p>{{ _('Please enter your username and password.') }}</p>

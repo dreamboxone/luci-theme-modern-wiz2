@@ -2,7 +2,7 @@
 'require baseclass';
 'require ui';
 
-/* luci-theme-eloquent: sidebar menu, tab pills, breadcrumbs and dark mode toggle. */
+/* luci-theme-modern-wiz: sidebar menu, tab pills, breadcrumbs and dark mode toggle. */
 
 const ICONS = {
 	status: 'M3 12h4l3-8 4 16 3-8h4',
@@ -18,7 +18,7 @@ const ICONS = {
 };
 
 function icon(name) {
-	const span = E('span', { 'class': 'elq-ico', 'aria-hidden': 'true' });
+	const span = E('span', { 'class': 'mwz-ico', 'aria-hidden': 'true' });
 	const d = ICONS[name] || ICONS._default;
 
 	span.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -61,11 +61,11 @@ return baseclass.extend({
 		this.renderCrumbs(tree);
 
 		if (L.env.dispatchpath.join('/') === 'admin/status/overview')
-			L.require('eloquent.overview').catch(function() {});
+			L.require('modern-wiz.overview').catch(function() {});
 	},
 
 	closeGroups(except) {
-		document.querySelectorAll('#mainmenu .elq-group.open').forEach((g) => {
+		document.querySelectorAll('#mainmenu .mwz-group.open').forEach((g) => {
 			if (g !== except)
 				g.classList.remove('open');
 		});
@@ -94,24 +94,24 @@ return baseclass.extend({
 		children.forEach((child) => {
 			const subs = ui.menu.getChildren(child);
 			const isActive = (L.env.dispatchpath[1] == child.name);
-			const group = E('div', { 'class': 'elq-group' + (isActive ? ' active' : '') });
+			const group = E('div', { 'class': 'mwz-group' + (isActive ? ' active' : '') });
 
 			const head = E('a', {
-				'class': 'elq-item',
+				'class': 'mwz-item',
 				'href': subs.length ? '#' : L.url(url, child.name),
 				'data-name': child.name
-			}, [ icon(child.name), E('span', { 'class': 'elq-label' }, [ _(child.title) ]) ]);
+			}, [ icon(child.name), E('span', { 'class': 'mwz-label' }, [ _(child.title) ]) ]);
 
 			group.appendChild(head);
 
 			if (subs.length) {
-				const list = E('div', { 'class': 'elq-subs' });
+				const list = E('div', { 'class': 'mwz-subs' });
 
 				subs.forEach((sub) => {
 					const subActive = isActive && (L.env.dispatchpath[2] == sub.name);
 
 					list.appendChild(E('a', {
-						'class': 'elq-sub' + (subActive ? ' active' : ''),
+						'class': 'mwz-sub' + (subActive ? ' active' : ''),
 						'href': L.url(url, child.name, sub.name)
 					}, [ _(sub.title) ]));
 				});
@@ -141,8 +141,8 @@ return baseclass.extend({
 			this.closeGroups(null);
 
 			if (!mq.matches)
-				container.querySelectorAll('.elq-group.active').forEach((g) => {
-					if (g.querySelector('.elq-subs'))
+				container.querySelectorAll('.mwz-group.active').forEach((g) => {
+					if (g.querySelector('.mwz-subs'))
 						g.classList.add('open');
 				});
 		});
@@ -196,7 +196,7 @@ return baseclass.extend({
 	},
 
 	renderCrumbs(tree) {
-		const box = document.querySelector('#elq-crumbs');
+		const box = document.querySelector('#mwz-crumbs');
 		let node = tree;
 		const titles = [];
 
@@ -212,14 +212,14 @@ return baseclass.extend({
 
 		titles.slice(0, 3).forEach((title, i, all) => {
 			if (i > 0)
-				box.appendChild(E('span', { 'class': 'elq-sep', 'aria-hidden': 'true' }, [ '/' ]));
+				box.appendChild(E('span', { 'class': 'mwz-sep', 'aria-hidden': 'true' }, [ '/' ]));
 
 			box.appendChild(E(i == all.length - 1 ? 'strong' : 'span', {}, [ title ]));
 		});
 	},
 
 	initDarkToggle() {
-		const btn = document.querySelector('#elq-dark');
+		const btn = document.querySelector('#mwz-dark');
 
 		if (!btn)
 			return;
@@ -227,10 +227,10 @@ return baseclass.extend({
 		btn.addEventListener('click', () => {
 			const dark = document.documentElement.getAttribute('data-darkmode') === 'true';
 
-			try { localStorage.setItem('elq-dark', String(!dark)) } catch (e) {}
+			try { localStorage.setItem('mwz-dark', String(!dark)) } catch (e) {}
 
-			if (typeof(window.elqApplyDarkMode) == 'function')
-				window.elqApplyDarkMode();
+			if (typeof(window.mwzApplyDarkMode) == 'function')
+				window.mwzApplyDarkMode();
 			else
 				document.documentElement.setAttribute('data-darkmode', String(!dark));
 

@@ -6,7 +6,7 @@
 'require rpc';
 
 /*
- * luci-theme-eloquent: dashboard shown above the stock sections on
+ * luci-theme-modern-wiz: dashboard shown above the stock sections on
  * Status > Overview. Every data source is optional; a card that cannot
  * get its data is left out instead of breaking the page.
  */
@@ -29,7 +29,7 @@ const callRealtime = rpc.declare({
 });
 
 const WINDOW = 180;          /* seconds of history drawn in a graph */
-const COLORS = [ 'var(--elq-g1)', 'var(--elq-g2)', 'var(--elq-g3)' ];
+const COLORS = [ 'var(--mwz-g1)', 'var(--mwz-g2)', 'var(--mwz-g3)' ];
 const PROTO = { pppoe: 'PPPoE', dhcp: 'DHCP', static: 'Static', dhcpv6: 'DHCPv6', qmi: 'QMI', mbim: 'MBIM', ncm: 'NCM', wireguard: 'WireGuard', modemmanager: 'Modem' };
 const PSEUDO_FS = { tmpfs: 1, udev: 1, devtmpfs: 1, proc: 1, sysfs: 1, cgroup: 1, cgroup2: 1 };
 
@@ -112,7 +112,7 @@ function pathFor(values, top) {
 }
 
 function graph(series, color) {
-	const box = E('div', { 'class': 'elq-graph', 'style': '--g-color:' + color });
+	const box = E('div', { 'class': 'mwz-graph', 'style': '--g-color:' + color });
 	const top = Math.max(1, Math.max.apply(null, series.down.concat(series.up, [ 0 ])));
 	const down = pathFor(series.down, top), up = pathFor(series.up, top);
 	const span = Math.round((series.seconds || 0) / 60);
@@ -140,20 +140,20 @@ function graph(series, color) {
 function rateBox(label, bps) {
 	const v = bitrate(bps);
 
-	return E('div', { 'class': 'elq-rate' }, [
+	return E('div', { 'class': 'mwz-rate' }, [
 		E('span', {}, [ label ]),
 		E('b', {}, [ v[0], ' ', E('small', {}, [ v[1] ]) ])
 	]);
 }
 
 function card(title, children, extra) {
-	return E('section', { 'class': 'elq-card', 'aria-label': title }, [
-		E('div', { 'class': 'elq-card-head' }, [ E('h3', {}, [ title ]) ].concat(extra || []))
+	return E('section', { 'class': 'mwz-card', 'aria-label': title }, [
+		E('div', { 'class': 'mwz-card-head' }, [ E('h3', {}, [ title ]) ].concat(extra || []))
 	].concat(children));
 }
 
 function kv(rows) {
-	const dl = E('dl', { 'class': 'elq-kv' });
+	const dl = E('dl', { 'class': 'mwz-kv' });
 
 	rows.forEach(function(row) {
 		if (row[1] == null || row[1] === '')
@@ -354,7 +354,7 @@ function renderHeadline(data) {
 	parts.push(' %d %s '.format(devices, devices == 1 ? 'device' : 'devices'),
 		E('span', { 'class': 'grad' }, [ 'connected.' ]));
 
-	return E('h1', { 'class': 'elq-headline' }, parts);
+	return E('h1', { 'class': 'mwz-headline' }, parts);
 }
 
 function renderWans(data) {
@@ -368,7 +368,7 @@ function renderWans(data) {
 		const members = (policies[name] || []).filter(function(m) { return m.percent > 0 });
 
 		if (members.length)
-			chips.push(E('span', { 'class': 'elq-chip' }, [
+			chips.push(E('span', { 'class': 'mwz-chip' }, [
 				name + ' · ' + members.map(function(m) { return '%s %d%%'.format(m.interface, m.percent) }).join(' / ')
 			]));
 	});
@@ -381,16 +381,16 @@ function renderWans(data) {
 		if (wan.up)
 			meta.push('up ' + duration(wan.uptime));
 
-		return E('div', { 'class': 'elq-wan' }, [
-			E('div', { 'class': 'elq-wan-id' }, [
-				E('div', { 'class': 'elq-wan-name' }, [
+		return E('div', { 'class': 'mwz-wan' }, [
+			E('div', { 'class': 'mwz-wan-id' }, [
+				E('div', { 'class': 'mwz-wan-name' }, [
 					wan.interface,
-					E('span', { 'class': 'elq-badge' + (wan.up ? '' : ' off') }, [ wan.up ? _('Online') : _('Offline') ])
+					E('span', { 'class': 'mwz-badge' + (wan.up ? '' : ' off') }, [ wan.up ? _('Online') : _('Offline') ])
 				]),
-				E('span', { 'class': 'elq-meta' }, [ meta.join(' · ') ])
+				E('span', { 'class': 'mwz-meta' }, [ meta.join(' · ') ])
 			]),
 			graph(series, COLORS[i % COLORS.length]),
-			E('div', { 'class': 'elq-rates' }, [
+			E('div', { 'class': 'mwz-rates' }, [
 				rateBox(_('Download'), recent(series.down)),
 				rateBox(_('Upload'), recent(series.up))
 			])
@@ -398,7 +398,7 @@ function renderWans(data) {
 	});
 
 	return card(data.wans.length > 1 ? 'MultiWAN' : 'Internet', rows,
-		chips.length ? [ E('div', { 'class': 'elq-chips' }, chips) ] : []);
+		chips.length ? [ E('div', { 'class': 'mwz-chips' }, chips) ] : []);
 }
 
 function renderSystem(data) {
@@ -407,7 +407,7 @@ function renderSystem(data) {
 	const temp = data.temp != null && Number(data.temp) > 0 ? (Number(data.temp) / 1000).toFixed(1) + ' °C' : null;
 
 	return card(_('System'), [
-		E('div', { 'class': 'elq-big' }, [ E('span', {}, [ _('Uptime') ]), E('b', {}, [ duration(data.info.uptime) ]) ]),
+		E('div', { 'class': 'mwz-big' }, [ E('span', {}, [ _('Uptime') ]), E('b', {}, [ duration(data.info.uptime) ]) ]),
 		kv([
 			[ _('Model'), data.board.model ],
 			[ _('Firmware'), [ rel.distribution, rel.version ].filter(Boolean).join(' ') ],
@@ -443,11 +443,11 @@ function renderMemory(data) {
 		rows.push([ _('Swap'), '%s of %s'.format(size(data.info.swap.total - data.info.swap.free), size(data.info.swap.total)) ]);
 
 	return card('Memory and storage', [
-		E('div', { 'class': 'elq-big' }, [
+		E('div', { 'class': 'mwz-big' }, [
 			E('span', {}, [ 'Memory in use' ]),
 			E('b', {}, [ pct + '% ', E('small', {}, [ 'of ' + size(total) ]) ])
 		]),
-		E('div', { 'class': 'elq-bar', 'aria-hidden': 'true' }, [ E('div', { 'style': 'width:' + pct + '%' }) ]),
+		E('div', { 'class': 'mwz-bar', 'aria-hidden': 'true' }, [ E('div', { 'style': 'width:' + pct + '%' }) ]),
 		kv(rows)
 	]);
 }
@@ -474,14 +474,14 @@ function renderPorts(data) {
 
 	return card(_('Ports'), ports.slice(0, 8).map(function(p) {
 		const speed = linkSpeed(data.netdevs[p.device]);
-		const ico = E('span', { 'class': 'elq-port-ico' });
+		const ico = E('span', { 'class': 'mwz-port-ico' });
 		const role = wanByDev[p.device] ? 'WAN · ' + wanByDev[p.device] : String(p.role || '').toUpperCase();
 
 		ico.innerHTML = PORT_ICON;
 
-		return E('div', { 'class': 'elq-port' + (speed ? '' : ' down') }, [
+		return E('div', { 'class': 'mwz-port' + (speed ? '' : ' down') }, [
 			ico,
-			E('div', { 'class': 'elq-port-id' }, [ E('b', {}, [ p.device ]), E('span', { 'class': 'elq-meta' }, [ role ]) ]),
+			E('div', { 'class': 'mwz-port-id' }, [ E('b', {}, [ p.device ]), E('span', { 'class': 'mwz-meta' }, [ role ]) ]),
 			E('b', {}, [ speed || _('No link') ])
 		]);
 	}));
@@ -517,8 +517,8 @@ function renderNetworks(data) {
 	});
 
 	return card(_('Networks'), [
-		E('div', { 'class': 'elq-scroll' }, [
-			E('table', { 'class': 'elq-table' }, [
+		E('div', { 'class': 'mwz-scroll' }, [
+			E('table', { 'class': 'mwz-table' }, [
 				E('thead', {}, [ E('tr', {}, [
 					E('th', {}, [ _('Network') ]), E('th', {}, [ _('Device') ]),
 					E('th', {}, [ _('Address') ]), E('th', {}, [ _('Uptime') ])
@@ -526,11 +526,11 @@ function renderNetworks(data) {
 				tbody
 			])
 		])
-	], [ E('a', { 'class': 'elq-pillbtn', 'href': L.url('admin/network/network') }, [ 'Manage interfaces' ]) ]);
+	], [ E('a', { 'class': 'mwz-pillbtn', 'href': L.url('admin/network/network') }, [ 'Manage interfaces' ]) ]);
 }
 
 function render(data) {
-	const grid = E('div', { 'class': 'elq-grid' }, [
+	const grid = E('div', { 'class': 'mwz-grid' }, [
 		renderSystem(data), renderMemory(data), renderPorts(data)
 	].filter(Boolean));
 
@@ -541,10 +541,10 @@ return baseclass.extend({
 	__init__() {
 		const view = document.querySelector('#view');
 
-		if (!view || document.querySelector('.elq-dash'))
+		if (!view || document.querySelector('.mwz-dash'))
 			return;
 
-		const dash = E('div', { 'class': 'elq-dash' });
+		const dash = E('div', { 'class': 'mwz-dash' });
 
 		view.parentNode.insertBefore(dash, view);
 

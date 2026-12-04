@@ -3,13 +3,13 @@
 # active theme; on a package upgrade the current choice is left alone.
 
 uci -q batch <<-EOF
-	set luci.themes.Eloquent=/luci-static/eloquent
+	set luci.themes.ModernWiz=/luci-static/modern-wiz
 	commit luci
 EOF
 
-if [ "$PKG_UPGRADE" != 1 ] && [ "$ELOQUENT_NO_ACTIVATE" != 1 ]; then
+if [ "$PKG_UPGRADE" != 1 ] && [ "$MODERN_WIZ_NO_ACTIVATE" != 1 ]; then
 	uci -q batch <<-EOF
-		set luci.main.mediaurlbase=/luci-static/eloquent
+		set luci.main.mediaurlbase=/luci-static/modern-wiz
 		commit luci
 	EOF
 fi
