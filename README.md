@@ -9,6 +9,28 @@ Bootstrap's stylesheet and then its own on top, so every LuCI page and app
 keeps working and the theme follows LuCI upgrades instead of pinning a copy
 of the stock CSS.
 
+## Screenshots
+
+Host names, addresses and policy names are replaced with placeholders.
+
+A router with two WAN uplinks (mwan3), light and dark:
+
+![Overview dashboard on a multi-WAN router, light mode](docs/screenshots/overview-multiwan-light.png)
+
+![Overview dashboard on a multi-WAN router, dark mode](docs/screenshots/overview-multiwan-dark.png)
+
+A Wi-Fi access point, with its single uplink over the LAN:
+
+![Overview dashboard on an access point](docs/screenshots/overview-ap-light.png)
+
+The login page:
+
+![Login page](docs/screenshots/login.png)
+
+On a phone, the sidebar becomes a bottom tab bar (multi-WAN router):
+
+<img src="docs/screenshots/mobile.png" width="300" alt="Overview dashboard at phone width with the bottom tab bar">
+
 ## What you get
 
 - **Sidebar navigation** with a pill-shaped active item. On phones it turns
