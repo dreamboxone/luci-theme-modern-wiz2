@@ -1,0 +1,6 @@
+/usr/share/ucode/luci/template/themes/eloquent/
+/usr/share/rpcd/acl.d/luci-theme-eloquent.json
+/www/luci-static/eloquent/
+/www/luci-static/resources/menu-eloquent.js
+/www/luci-static/resources/eloquent/
+/lib/upgrade/keep.d/luci-theme-eloquent

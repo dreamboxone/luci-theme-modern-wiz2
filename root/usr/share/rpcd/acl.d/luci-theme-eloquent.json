@@ -1,0 +1,18 @@
+{
+	"luci-theme-eloquent": {
+		"description": "Grant read access to the data shown on the Eloquent overview dashboard",
+		"read": {
+			"file": {
+				"/sys/class/thermal/thermal_zone0/temp": [ "read" ]
+			},
+			"ubus": {
+				"file": [ "read" ],
+				"luci": [ "getRealtimeStats", "getMountPoints", "getBuiltinEthernetPorts" ],
+				"luci-rpc": [ "getNetworkDevices", "getDHCPLeases" ],
+				"mwan3": [ "status" ],
+				"network.interface": [ "dump" ],
+				"system": [ "board", "info" ]
+			}
+		}
+	}
+}
