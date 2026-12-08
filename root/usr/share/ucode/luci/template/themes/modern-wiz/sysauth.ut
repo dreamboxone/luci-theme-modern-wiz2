@@ -5,6 +5,7 @@
 -#}
 
 {%
+	const fa = dispatcher.lang == 'fa';
 	const board = ubus.call('system', 'board');
 -%}
 
@@ -17,33 +18,33 @@
 	</div>
 
 	<div class="mwz-login-body">
-		<h1>Your network, <span class="grad">calmly</span> under <span class="grad">control.</span></h1>
+		<h1>{{ fa ? 'مدیریت شبکه' : 'Manage your network' }}</h1>
 
 		<form method="post" class="mwz-login-card">
 			<div>
-				<h2>{{ _('Authorization Required') }}</h2>
-				<p>{{ _('Please enter your username and password.') }}</p>
+				<h2>{{ fa ? 'ورود به پنل' : _('Authorization Required') }}</h2>
+				<p>{{ fa ? 'نام کاربری و گذرواژه را وارد کنید.' : _('Please enter your username and password.') }}</p>
 			</div>
 
 			{% if (fuser): %}
 			<div class="alert-message error">
-				{{ _('Invalid username and/or password! Please try again.') }}
+				{{ fa ? 'نام کاربری یا گذرواژه نادرست است. دوباره تلاش کنید.' : _('Invalid username and/or password! Please try again.') }}
 			</div>
 			{% endif %}
 
-			<label for="luci_username">{{ _('Username') }}
+			<label for="luci_username">{{ fa ? 'نام کاربری' : _('Username') }}
 				<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser, true) }}">
 			</label>
-			<label for="luci_password">{{ _('Password') }}
+			<label for="luci_password">{{ fa ? 'گذرواژه' : _('Password') }}
 				<input name="luci_password" id="luci_password" type="password" autocomplete="current-password">
 			</label>
 
-			<button type="submit" class="btn cbi-button-positive important">{{ _('Log in') }}</button>
+			<button type="submit" class="btn cbi-button-positive important">{{ fa ? 'ورود' : _('Log in') }}</button>
 		</form>
 	</div>
 
 	<footer>
-		Powered by {{ version.luciname }} ({{ version.luciversion }}) / {{ version.distname }} {{ version.distversion }}
+		{{ fa ? 'بر پایهٔ' : 'Powered by' }} {{ version.luciname }} ({{ version.luciversion }}) / {{ version.distname }} {{ version.distversion }}
 	</footer>
 </div>
 

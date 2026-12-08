@@ -36,14 +36,64 @@ const PSEUDO_FS = { tmpfs: 1, udev: 1, devtmpfs: 1, proc: 1, sysfs: 1, cgroup: 1
 const ownHistory = {};       /* device -> samples, used when luci-bwc data is unavailable */
 const apCache = { names: [], at: 0 };   /* access point interfaces, looked up once a minute */
 
+const persian = {
+	"System": "سیستم",
+	"Uptime": "مدت کارکرد",
+	"Model": "مدل",
+	"Firmware": "میان‌افزار",
+	"Kernel": "هسته",
+	"Load": "بار پردازشی",
+	"Temperature": "دما",
+	"Swap": "حافظهٔ مبادله",
+	"Ports": "درگاه‌ها",
+	"No link": "بدون اتصال",
+	"Networks": "شبکه‌ها",
+	"Network": "شبکه",
+	"Device": "دستگاه",
+	"Address": "نشانی",
+	"Up": "فعال",
+	"Down": "غیرفعال",
+	"Download": "دانلود",
+	"Upload": "آپلود",
+	"Online": "متصل",
+	"Offline": "قطع",
+	"Download (solid) and upload (dashed)": "دانلود (خط پیوسته) و آپلود (خط‌چین)",
+	"Collecting data...": "در حال گردآوری داده‌ها…",
+	"Traffic graph": "نمودار ترافیک",
+	"last %d minutes": "%d دقیقهٔ گذشته",
+	"last minute": "یک دقیقهٔ گذشته",
+	"last %d seconds": "%d ثانیهٔ گذشته",
+	"Peak %s %s": "بیشینهٔ %s %s",
+	"No uplink configured": "اتصال بالادستی تعریف نشده است",
+	"%d of %d uplinks online": "%d اتصال از %d اتصال بالادستی برقرار است",
+	"%d device connected": "%d دستگاه متصل است",
+	"%d devices connected": "%d دستگاه متصل‌اند",
+	"up %s": "متصل به مدت %s",
+	"Internet": "اینترنت",
+	"MultiWAN": "چند مسیر اینترنت",
+	"Root (/)": "ریشه (/)",
+	"%s of %s": "%s از %s",
+	"Memory and storage": "حافظه و فضای ذخیره‌سازی",
+	"Memory in use": "حافظهٔ مصرف‌شده",
+	"of %s": "از %s",
+	"Manage interfaces": "مدیریت رابط‌ها",
+	"%dd %dh": "%d روز و %d ساعت",
+	"%dh %dm": "%d ساعت و %d دقیقه",
+	"%dm": "%d دقیقه"
+};
+
+function tr(message) {
+	return document.documentElement.lang === 'fa' ? (persian[message] || _(message)) : _(message);
+}
+
 function duration(sec) {
 	sec = Math.max(0, Math.floor(Number(sec) || 0));
 
 	const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
 
-	if (d > 0) return '%dd %dh'.format(d, h);
-	if (h > 0) return '%dh %dm'.format(h, m);
-	return '%dm'.format(m);
+	if (d > 0) return tr('%dd %dh').format(d, h);
+	if (h > 0) return tr('%dh %dm').format(h, m);
+	return tr('%dm').format(m);
 }
 
 function size(bytes) {
@@ -71,7 +121,7 @@ function linkSpeed(dev) {
 	const speed = Number(link.speed);
 
 	if (dev && link.carrier === false) return null;
-	if (!(speed > 0)) return dev && dev.up ? _('Up') : null;
+	if (!(speed > 0)) return dev && dev.up ? tr('Up') : null;
 	if (speed >= 1000) return (speed / 1000) + ' GbE';
 	return speed + ' Mbit';
 }
@@ -118,7 +168,7 @@ function graph(series, color) {
 	const span = Math.round((series.seconds || 0) / 60);
 	const peak = bitrate(top);
 
-	let svg = '<svg role="img" aria-label="Traffic graph" viewBox="0 0 300 72" preserveAspectRatio="none">' +
+	let svg = '<svg role="img" viewBox="0 0 300 72" preserveAspectRatio="none">' +
 		'<path class="g-grid" d="M0 24.5h300M0 47.5h300M0 71.5h300"/>';
 
 	if (down)
@@ -128,10 +178,11 @@ function graph(series, color) {
 		svg += '<path class="g-up" d="' + up + '"/>';
 
 	box.innerHTML = svg + '</svg>';
+	box.firstElementChild.setAttribute('aria-label', tr('Traffic graph'));
 	box.appendChild(E('small', {}, [
 		down
-			? _('Download (solid) and upload (dashed)') + ', ' + (span > 1 ? 'last %d minutes'.format(span) : (span == 1 ? 'last minute' : 'last %d seconds'.format(series.seconds || 0))) + ' · peak %s %s'.format(peak[0], peak[1])
-			: _('Collecting data...')
+			? tr('Download (solid) and upload (dashed)') + ', ' + (span > 1 ? tr('last %d minutes').format(span) : (span == 1 ? tr('last minute') : tr('last %d seconds').format(series.seconds || 0))) + ' · ' + tr('Peak %s %s').format(peak[0], peak[1])
+			: tr('Collecting data...')
 	]));
 
 	return box;
@@ -341,20 +392,14 @@ function renderHeadline(data) {
 	const total = data.wans.length;
 	const online = data.wans.filter(function(w) { return w.up }).length;
 	const devices = countDevices(data);
-	const parts = [];
+	const connection = total
+		? tr('%d of %d uplinks online').format(online, total)
+		: tr('No uplink configured');
+	const clients = devices === 1 ? tr('%d device connected') : tr('%d devices connected');
 
-	if (total == 0)
-		parts.push('No uplink ', E('span', { 'class': 'grad' }, [ 'configured,' ]));
-	else if (online == total)
-		parts.push(total == 1 ? 'Uplink ' : (total == 2 ? 'Both uplinks ' : 'All %d uplinks '.format(total)),
-			E('span', { 'class': 'grad' }, [ 'online,' ]));
-	else
-		parts.push('%d of %d uplinks '.format(online, total), E('span', { 'class': 'grad' }, [ 'online,' ]));
-
-	parts.push(' %d %s '.format(devices, devices == 1 ? 'device' : 'devices'),
-		E('span', { 'class': 'grad' }, [ 'connected.' ]));
-
-	return E('h1', { 'class': 'mwz-headline' }, parts);
+	return E('h1', { 'class': 'mwz-headline' }, [
+		connection, ' · ', E('span', { 'class': 'grad' }, [ clients.format(devices) ])
+	]);
 }
 
 function renderWans(data) {
@@ -379,25 +424,25 @@ function renderWans(data) {
 		const meta = [ PROTO[wan.proto] || String(wan.proto || '').toUpperCase(), dev ];
 
 		if (wan.up)
-			meta.push('up ' + duration(wan.uptime));
+			meta.push(tr('up %s').format(duration(wan.uptime)));
 
 		return E('div', { 'class': 'mwz-wan' }, [
 			E('div', { 'class': 'mwz-wan-id' }, [
 				E('div', { 'class': 'mwz-wan-name' }, [
 					wan.interface,
-					E('span', { 'class': 'mwz-badge' + (wan.up ? '' : ' off') }, [ wan.up ? _('Online') : _('Offline') ])
+					E('span', { 'class': 'mwz-badge' + (wan.up ? '' : ' off') }, [ wan.up ? tr('Online') : tr('Offline') ])
 				]),
 				E('span', { 'class': 'mwz-meta' }, [ meta.join(' · ') ])
 			]),
 			graph(series, COLORS[i % COLORS.length]),
 			E('div', { 'class': 'mwz-rates' }, [
-				rateBox(_('Download'), recent(series.down)),
-				rateBox(_('Upload'), recent(series.up))
+				rateBox(tr('Download'), recent(series.down)),
+				rateBox(tr('Upload'), recent(series.up))
 			])
 		]);
 	});
 
-	return card(data.wans.length > 1 ? 'MultiWAN' : 'Internet', rows,
+	return card(data.wans.length > 1 ? tr('MultiWAN') : tr('Internet'), rows,
 		chips.length ? [ E('div', { 'class': 'mwz-chips' }, chips) ] : []);
 }
 
@@ -406,14 +451,14 @@ function renderSystem(data) {
 	const load = (data.info.load || []).map(function(v) { return (v / 65536).toFixed(2) }).join(' · ');
 	const temp = data.temp != null && Number(data.temp) > 0 ? (Number(data.temp) / 1000).toFixed(1) + ' °C' : null;
 
-	return card(_('System'), [
-		E('div', { 'class': 'mwz-big' }, [ E('span', {}, [ _('Uptime') ]), E('b', {}, [ duration(data.info.uptime) ]) ]),
+	return card(tr('System'), [
+		E('div', { 'class': 'mwz-big' }, [ E('span', {}, [ tr('Uptime') ]), E('b', {}, [ duration(data.info.uptime) ]) ]),
 		kv([
-			[ _('Model'), data.board.model ],
-			[ _('Firmware'), [ rel.distribution, rel.version ].filter(Boolean).join(' ') ],
-			[ _('Kernel'), data.board.kernel ],
-			[ _('Load'), load ],
-			[ _('Temperature'), temp ]
+			[ tr('Model'), data.board.model ],
+			[ tr('Firmware'), [ rel.distribution, rel.version ].filter(Boolean).join(' ') ],
+			[ tr('Kernel'), data.board.kernel ],
+			[ tr('Load'), load ],
+			[ tr('Temperature'), temp ]
 		])
 	]);
 }
@@ -436,16 +481,16 @@ function renderMemory(data) {
 	}).slice(0, 3);
 
 	const rows = mounts.map(function(m) {
-		return [ m.mount === '/' ? 'Root (/)' : m.mount, '%s of %s'.format(size(m.size - m.free), size(m.size)) ];
+		return [ m.mount === '/' ? tr('Root (/)') : m.mount, tr('%s of %s').format(size(m.size - m.free), size(m.size)) ];
 	});
 
 	if (data.info.swap && data.info.swap.total > 0)
-		rows.push([ _('Swap'), '%s of %s'.format(size(data.info.swap.total - data.info.swap.free), size(data.info.swap.total)) ]);
+		rows.push([ tr('Swap'), tr('%s of %s').format(size(data.info.swap.total - data.info.swap.free), size(data.info.swap.total)) ]);
 
-	return card('Memory and storage', [
+	return card(tr('Memory and storage'), [
 		E('div', { 'class': 'mwz-big' }, [
-			E('span', {}, [ 'Memory in use' ]),
-			E('b', {}, [ pct + '% ', E('small', {}, [ 'of ' + size(total) ]) ])
+			E('span', {}, [ tr('Memory in use') ]),
+			E('b', {}, [ pct + '% ', E('small', {}, [ tr('of %s').format(size(total)) ]) ])
 		]),
 		E('div', { 'class': 'mwz-bar', 'aria-hidden': 'true' }, [ E('div', { 'style': 'width:' + pct + '%' }) ]),
 		kv(rows)
@@ -472,7 +517,7 @@ function renderPorts(data) {
 
 	ports.sort(function(a, b) { return a.device < b.device ? -1 : (a.device > b.device ? 1 : 0) });
 
-	return card(_('Ports'), ports.slice(0, 8).map(function(p) {
+	return card(tr('Ports'), ports.slice(0, 8).map(function(p) {
 		const speed = linkSpeed(data.netdevs[p.device]);
 		const ico = E('span', { 'class': 'mwz-port-ico' });
 		const role = wanByDev[p.device] ? 'WAN · ' + wanByDev[p.device] : String(p.role || '').toUpperCase();
@@ -482,7 +527,7 @@ function renderPorts(data) {
 		return E('div', { 'class': 'mwz-port' + (speed ? '' : ' down') }, [
 			ico,
 			E('div', { 'class': 'mwz-port-id' }, [ E('b', {}, [ p.device ]), E('span', { 'class': 'mwz-meta' }, [ role ]) ]),
-			E('b', {}, [ speed || _('No link') ])
+			E('b', {}, [ speed || tr('No link') ])
 		]);
 	}));
 }
@@ -512,21 +557,21 @@ function renderNetworks(data) {
 			E('td', {}, [ i.interface ]),
 			E('td', {}, [ i.device || i.l3_device || '-' ]),
 			E('td', {}, [ '%s/%d'.format(a.address, a.mask) ]),
-			E('td', {}, [ i.up ? duration(i.uptime) : _('Down') ])
+			E('td', {}, [ i.up ? duration(i.uptime) : tr('Down') ])
 		]));
 	});
 
-	return card(_('Networks'), [
+	return card(tr('Networks'), [
 		E('div', { 'class': 'mwz-scroll' }, [
 			E('table', { 'class': 'mwz-table' }, [
 				E('thead', {}, [ E('tr', {}, [
-					E('th', {}, [ _('Network') ]), E('th', {}, [ _('Device') ]),
-					E('th', {}, [ _('Address') ]), E('th', {}, [ _('Uptime') ])
+					E('th', {}, [ tr('Network') ]), E('th', {}, [ tr('Device') ]),
+					E('th', {}, [ tr('Address') ]), E('th', {}, [ tr('Uptime') ])
 				]) ]),
 				tbody
 			])
 		])
-	], [ E('a', { 'class': 'mwz-pillbtn', 'href': L.url('admin/network/network') }, [ 'Manage interfaces' ]) ]);
+	], [ E('a', { 'class': 'mwz-pillbtn', 'href': L.url('admin/network/network') }, [ tr('Manage interfaces') ]) ]);
 }
 
 function render(data) {

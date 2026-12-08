@@ -10,7 +10,7 @@ LUCI_TITLE:=Modern Wiz theme (a wrapper around the Bootstrap theme)
 LUCI_DEPENDS:=+luci-base +luci-theme-bootstrap
 LUCI_PKGARCH:=all
 
-PKG_VERSION:=1.0.0
+PKG_VERSION:=1.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 

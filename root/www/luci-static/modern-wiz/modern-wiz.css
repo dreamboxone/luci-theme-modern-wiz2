@@ -1199,3 +1199,9 @@ a.label:link, a.label:visited { color: var(--mwz-accent); }
 	.mwz-login-card { flex-basis: 100%; padding: 24px; }
 	.mwz-aurora { width: 460px; height: 420px; right: -180px; top: -120px; filter: blur(56px); }
 }
+
+[dir="rtl"] .mwz-table th { text-align: start; padding-inline: 0 12px; }
+[dir="rtl"] .mwz-kv dd { text-align: end; }
+[dir="rtl"] .mwz-main > header #indicators { margin-left: 0; margin-inline-start: auto; }
+[dir="rtl"] .mwz-login input { direction: ltr; text-align: left; }
+[dir="rtl"] .mwz-graph svg { direction: ltr; }

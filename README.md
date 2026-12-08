@@ -96,6 +96,12 @@ To install without switching themes, add `--no-activate`, then choose
 > network, firewall or wireless configuration, so it does not interrupt
 > connectivity.
 
+### Install a release package
+
+Download the package for your OpenWrt series from [Releases](https://github.com/dreamboxone/luci-theme-modern-wiz2/releases) and copy it to the router. For OpenWrt 25.12 use `apk add --allow-untrusted /tmp/<filename>.apk`. For OpenWrt 24.10 use `opkg install /tmp/<filename>.ipk`.
+
+برای OpenWrt سری ۲۵.۱۲ بستهٔ APK و برای سری ۲۴.۱۰ بستهٔ IPK را بگیرید. برای نمایش فارسی داشبورد و صفحهٔ ورود، زبان LuCI را در **System → System → Language and Style** روی فارسی بگذارید. برای ترجمهٔ منوها و صفحه‌های استاندارد LuCI، بستهٔ `luci-i18n-base-fa` را هم نصب کنید.
+
 ### Verify
 
 ```sh
@@ -176,8 +182,7 @@ graphs, can only be partly restyled.
 
 <br>
 
-Not yet. The dashboard text is English only; the rest of LuCI keeps its
-translations.
+The dashboard and sign-in page follow the LuCI language. Persian uses a right-to-left layout. Install `luci-i18n-base-fa` for the standard LuCI pages and menus.
 
 </details>
 
@@ -189,13 +194,13 @@ SSIDs and MAC addresses before posting.
 
 ## Credits
 
+- Original ModernWiz theme by [Shubhobrat Aroy](https://github.com/shubhobrataroy).
+
 - Templates and menu script are derived from
   [luci-theme-bootstrap](https://github.com/openwrt/luci), Apache-2.0.
 - The bundled font is [Figtree](https://github.com/erikdkennedy/figtree), under
   the SIL Open Font License 1.1
   ([OFL.txt](root/www/luci-static/modern-wiz/fonts/OFL.txt)).
-- The look is inspired by Google's AI Edge Eloquent app. This project is not
-  affiliated with or endorsed by Google and contains none of its assets.
 
 ## License
 

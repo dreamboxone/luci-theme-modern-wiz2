@@ -2,6 +2,10 @@
 # Registers the theme with LuCI. On a fresh install it also becomes the
 # active theme; on a package upgrade the current choice is left alone.
 
+if ! uci -q get luci.languages.fa >/dev/null; then
+	uci -q set luci.languages.fa='فارسی'
+fi
+
 uci -q batch <<-EOF
 	set luci.themes.ModernWiz=/luci-static/modern-wiz
 	commit luci

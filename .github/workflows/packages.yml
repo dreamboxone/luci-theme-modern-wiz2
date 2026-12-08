@@ -1,0 +1,129 @@
+name: Build OpenWrt packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - openwrt: '25.12.6'
+            format: apk
+            gcc: '14.3.0'
+            sha256: 1864152619092e781fa36a401960c8e9ae42d6a364c44ee5f0b197ca5f3c0fcc
+          - openwrt: '24.10.6'
+            format: ipk
+            gcc: '13.3.0'
+            sha256: 9e398ea7efc098e4a986f97efff595e32d08c615fe356bcb3d885d7ad3a39ac0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib gettext libncurses-dev libssl-dev rsync unzip zlib1g-dev file wget zstd
+
+      - name: Build universal LuCI package
+        shell: bash
+        env:
+          OPENWRT_VERSION: ${{ matrix.openwrt }}
+          GCC_VERSION: ${{ matrix.gcc }}
+          SDK_SHA256: ${{ matrix.sha256 }}
+          PACKAGE_FORMAT: ${{ matrix.format }}
+        run: |
+          node --check root/www/luci-static/resources/modern-wiz/overview.js
+          sh -n root/etc/uci-defaults/30_luci-theme-modern-wiz
+
+          sdk="$RUNNER_TEMP/openwrt-sdk"
+          archive="openwrt-sdk-${OPENWRT_VERSION}-x86-64_gcc-${GCC_VERSION}_musl.Linux-x86_64.tar.zst"
+          directory="https://downloads.openwrt.org/releases/$OPENWRT_VERSION/targets/x86/64"
+          curl --fail --location --retry 3 "$directory/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "$SDK_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir -p "$sdk"
+          tar --zstd -xf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$sdk"
+
+          cd "$sdk"
+          ./scripts/feeds update -a
+          name=luci-theme-modern-wiz
+          source="feeds/luci/themes/$name"
+          mkdir -p "$source"
+          cp -a "$GITHUB_WORKSPACE/Makefile" "$GITHUB_WORKSPACE/LICENSE" "$GITHUB_WORKSPACE/root" "$source/"
+          ./scripts/feeds update -i luci
+          ./scripts/feeds install -p luci "$name"
+          printf 'CONFIG_PACKAGE_%s=m\n' "$name" >> .config
+          make defconfig
+          make "package/feeds/luci/$name/compile" V=s
+
+          mapfile -t packages < <(find bin -type f \( -name "$name-*.$PACKAGE_FORMAT" -o -name "${name}_*.$PACKAGE_FORMAT" \))
+          if [ "${#packages[@]}" -ne 1 ]; then
+            echo "Expected exactly one $PACKAGE_FORMAT package."
+            find bin -type f -name "*.$PACKAGE_FORMAT"
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "${packages[0]}" "$GITHUB_WORKSPACE/dist/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modernwiz-${{ matrix.format }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modernwiz-*
+          path: dist
+          merge-multiple: true
+      - name: Publish both packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          tag="v$(sed -n 's/^PKG_VERSION:=//p' Makefile)"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "Tag $GITHUB_REF_NAME must match package version $tag."
+            exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          cd dist
+          sha256sum -- *.apk *.ipk > SHA256SUMS
+          cat > "$RUNNER_TEMP/release.md" <<'NOTES'
+          ModernWiz for LuCI with English and Persian dashboards and sign-in pages.
+          Select Persian under System → System → Language and Style for the right-to-left layout.
+
+          نسخهٔ دوزبانهٔ قالب ModernWiz با داشبورد و صفحهٔ ورود فارسی و انگلیسی.
+          برای نمایش راست‌به‌چپ، زبان LuCI را روی فارسی بگذارید.
+
+          - APK for OpenWrt 25.12
+          - IPK for OpenWrt 24.10
+          NOTES
+          gh release create "$tag" --target "$GITHUB_SHA" --title "ModernWiz $tag" \
+            --notes-file "$RUNNER_TEMP/release.md" -- *.apk *.ipk SHA256SUMS

@@ -7,7 +7,7 @@
 				</div>
 				<footer>
 					<span>
-						Powered by
+						{{ dispatcher.lang == 'fa' ? 'بر پایهٔ' : 'Powered by' }}
 						<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
 							{{ version.luciname }} ({{ version.luciversion }})</a>
 						/
