@@ -1,38 +1,150 @@
-<div align="center">
+# ModernWiz for OpenWrt LuCI
 
-<img src="root/www/luci-static/modern-wiz/logo.svg" width="88" alt="">
+[فارسی](#فارسی) · [English](#english) · [Releases / بسته‌های نصب](https://github.com/dreamboxone/luci-theme-modern-wiz2/releases)
 
-# luci-theme-modern-wiz
+## فارسی
 
-**A light, airy theme for OpenWrt's LuCI, with a live network dashboard and a matching dark mode.**
+<div dir="rtl">
 
-![OpenWrt 23.05+](https://img.shields.io/badge/OpenWrt-23.05%2B-00B5E2?logo=openwrt&logoColor=white)
-![LuCI ucode templates](https://img.shields.io/badge/LuCI-ucode-5A67D8)
-![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green)
+**ModernWiz** قالبی برای پنل LuCI در OpenWrt است که بر پایهٔ Bootstrap ساخته شده و داشبورد زندهٔ شبکه، صفحهٔ ورود بازطراحی‌شده، حالت روشن و تیره و منوی مناسب موبایل دارد.
 
-[Screenshots](#screenshots) · [Features](#features) · [Installation](#installation) · [Uninstall](#uninstall) · [FAQ](#faq)
+### نصب از بخش انتشار گیت‌هاب
 
-<br>
+نسخهٔ OpenWrt روتر را در **Status → Overview** ببین و فایل مناسب را از [بخش انتشار](https://github.com/dreamboxone/luci-theme-modern-wiz2/releases/latest) بگیر.
 
-<img src="docs/screenshots/overview-multiwan-light.png" alt="Overview dashboard on a multi-WAN router, light mode">
+- **OpenWrt 25.12** از بستهٔ APK استفاده می‌کند.
+- **OpenWrt 24.10** از بستهٔ IPK استفاده می‌کند.
+
+در نمونه‌های زیر، نشانی روتر `192.168.2.1` است. در خط اول، `DOWNLOADED_FILE` را با نام فایل دانلودشده عوض کن. دستورهای انتقال و اتصال را در ترمینال کامپیوتر و دستور نصب را پس از اتصال SSH، روی روتر اجرا کن.
 
 </div>
 
-> [!NOTE]
-> The theme appears as **ModernWiz** in LuCI, and its package name is `luci-theme-modern-wiz`.
+**OpenWrt 25.12**
 
-## About
+```sh
+scp -O ./DOWNLOADED_FILE.apk root@192.168.2.1:/tmp/modernwiz.apk
+ssh root@192.168.2.1
+```
 
-LuCI works well but looks dated. This theme gives it a soft pastel aurora,
-large headlines with gradient-tinted words, white rounded cards and black
-pill buttons.
+```sh
+apk add --allow-untrusted /tmp/modernwiz.apk
+```
 
-It is a **wrapper** around the stock `luci-theme-bootstrap`: it loads
-Bootstrap's stylesheet and then its own on top. LuCI pages and apps keep
-working, and the theme follows LuCI upgrades instead of pinning a copy of the
-stock CSS.
+**OpenWrt 24.10**
 
-## Screenshots
+```sh
+scp -O ./DOWNLOADED_FILE.ipk root@192.168.2.1:/tmp/modernwiz.ipk
+ssh root@192.168.2.1
+```
+
+```sh
+opkg install /tmp/modernwiz.ipk
+```
+
+<div dir="rtl">
+
+بعد از نصب، اگر قالب دیگری فعال بود، در **System → System → Language and Style**، قالب **ModernWiz** را انتخاب کن. صفحه را بازخوانی کن و یک بار از LuCI خارج شو و دوباره وارد شو تا داشبورد بتواند اطلاعات شبکه را بخواند.
+
+### انتخاب زبان و پیش‌نیازها
+
+زبان LuCI را در **Language and Style** روی **فارسی** یا **English** بگذار. داشبورد و صفحهٔ ورود از زبان LuCI پیروی می‌کنند و در حالت فارسی راست‌به‌چپ هستند. برای فارسی شدن منوها و صفحه‌های استاندارد LuCI، بستهٔ `luci-i18n-base-fa` را هم نصب کن.
+
+قالب به `luci-theme-bootstrap` نیاز دارد که مدیر بسته می‌تواند آن را از مخازن OpenWrt نصب کند. بستهٔ `luci-mod-status` برای تاریخچهٔ ترافیک و `luci-app-mwan3` برای نمایش سیاست‌های چندمسیره اختیاری‌اند. فونت قالب داخل بسته است و آفلاین کار می‌کند.
+
+### حذف قالب
+
+قبل از حذف، قالب **Bootstrap** را در **Language and Style** انتخاب کن. اگر LuCI باز نشد، از طریق SSH قالب Bootstrap را برگردان.
+
+</div>
+
+```sh
+uci set luci.main.mediaurlbase=/luci-static/bootstrap
+uci commit luci
+```
+
+<p dir="rtl">سپس دستور مناسب نسخهٔ OpenWrt را روی روتر اجرا کن.</p>
+
+```sh
+# OpenWrt 25.12
+apk del luci-theme-modern-wiz
+
+# OpenWrt 24.10
+opkg remove luci-theme-modern-wiz
+```
+
+## English
+
+ModernWiz is a LuCI theme for OpenWrt. It uses the Bootstrap theme as its base and adds a live network dashboard, a redesigned sign-in page, light and dark modes, and mobile navigation.
+
+### Install from GitHub Releases
+
+From [Releases](https://github.com/dreamboxone/luci-theme-modern-wiz2/releases/latest), download the package that matches the OpenWrt version shown in LuCI under **Status → Overview**.
+
+| OpenWrt | Package |
+| --- | --- |
+| 25.12 | APK |
+| 24.10 | IPK |
+
+Upload the downloaded file to the router's **/tmp** directory using SCP. The examples below use **192.168.2.1**. Replace the filename with the asset you downloaded and change the address if your router uses a different one.
+
+**OpenWrt 25.12**
+
+On your computer:
+
+```sh
+scp -O ./DOWNLOADED_FILE.apk root@192.168.2.1:/tmp/modernwiz.apk
+ssh root@192.168.2.1
+```
+
+On the router:
+
+```sh
+apk add --allow-untrusted /tmp/modernwiz.apk
+```
+
+**OpenWrt 24.10**
+
+On your computer:
+
+```sh
+scp -O ./DOWNLOADED_FILE.ipk root@192.168.2.1:/tmp/modernwiz.ipk
+ssh root@192.168.2.1
+```
+
+On the router:
+
+```sh
+opkg install /tmp/modernwiz.ipk
+```
+
+After installation, select **ModernWiz** under **System → System → Language and Style** if another theme is active. Reload LuCI, then sign out and back in so the dashboard can read its data.
+
+### Language and requirements
+
+Select **Persian** or **English** in **Language and Style**. The ModernWiz dashboard and sign-in page follow the LuCI language. Persian uses a right-to-left layout. Install the OpenWrt package `luci-i18n-base-fa` for translations of the standard LuCI menus and pages.
+
+The theme requires `luci-theme-bootstrap`. The package manager can resolve it from the router's OpenWrt repositories. The optional `luci-mod-status` supplies traffic history and `luci-app-mwan3` supplies policy indicators. The dashboard can use interface counters when traffic history is unavailable. Fonts are included and work offline.
+
+### Uninstall
+
+Select **Bootstrap** in **Language and Style** before removing ModernWiz. If LuCI is unavailable, connect over SSH and restore Bootstrap:
+
+```sh
+uci set luci.main.mediaurlbase=/luci-static/bootstrap
+uci commit luci
+```
+
+Then run the appropriate command on the router:
+
+```sh
+# OpenWrt 25.12
+apk del luci-theme-modern-wiz
+
+# OpenWrt 24.10
+opkg remove luci-theme-modern-wiz
+```
+
+## Screenshots · تصاویر
 
 | Multi-WAN router, dark mode | Wi-Fi access point |
 | :---: | :---: |
@@ -44,153 +156,12 @@ stock CSS.
 
 <sub>Host names, addresses and policy names are replaced with placeholders.</sub>
 
-## Features
 
-- 🧭 **Sidebar navigation** that turns into a bottom tab bar on phones, where a
-  section's pages open in a sheet above it.
-- 📊 **Overview dashboard** on *Status > Overview*, above LuCI's stock sections:
-  - a headline with uplink state and the number of connected DHCP and Wi-Fi
-    clients,
-  - one row per WAN uplink with a live download/upload graph,
-  - system, memory and storage, ports and networks cards.
-- 🔐 **Redesigned login page.**
-- 🎨 **Restyled widgets:** tabs, tables, forms, dropdowns, buttons, alerts,
-  modals and progress bars.
-- 🌗 **Light and dark mode** that follows the system setting, with a per-browser
-  toggle in the top bar.
-- 📦 **Works offline.** The font is bundled, so nothing is fetched from the
-  internet.
+## Build from source · ساخت از سورس
 
-## Requirements
+The GitHub Actions workflow builds the release packages with the OpenWrt SDK. To build it in a LuCI feed, copy this directory to `feeds/luci/themes/luci-theme-modern-wiz` and select **LuCI → Themes** in `make menuconfig`.
 
-| | |
-| --- | --- |
-| **OpenWrt** | 23.05 or newer (LuCI with ucode templates). Developed on 25.12. |
-| **Required** | `luci-theme-bootstrap` (the default theme) |
-| **Optional** | `luci-mod-status` for traffic history |
-| **Optional** | `luci-app-mwan3` for the policy chips |
-
-Without the optional packages the dashboard still works: it builds the graph
-from interface counters and leaves the policy chips out.
-
-## Installation
-
-Run these on a computer that can SSH into the router, replacing
-`192.168.1.1` with your router's address:
-
-```sh
-git clone https://github.com/shubhobrataroy/luci-theme-modern-wiz.git
-cd luci-theme-modern-wiz
-./install.sh root@192.168.1.1
-```
-
-Then reload LuCI, and **log out and back in once** so your session picks up
-the read permissions the dashboard uses.
-
-To install without switching themes, add `--no-activate`, then choose
-**ModernWiz** later under *System > System > Language and Style*.
-
-> [!TIP]
-> The installer copies only the theme's own files, registers the theme in
-> `/etc/config/luci`, clears LuCI's cache and reloads `rpcd`. It does not touch
-> network, firewall or wireless configuration, so it does not interrupt
-> connectivity.
-
-### Install a release package
-
-Download the package for your OpenWrt series from [Releases](https://github.com/dreamboxone/luci-theme-modern-wiz2/releases) and copy it to the router. For OpenWrt 25.12 use `apk add --allow-untrusted /tmp/<filename>.apk`. For OpenWrt 24.10 use `opkg install /tmp/<filename>.ipk`.
-
-برای OpenWrt سری ۲۵.۱۲ بستهٔ APK و برای سری ۲۴.۱۰ بستهٔ IPK را بگیرید. برای نمایش فارسی داشبورد و صفحهٔ ورود، زبان LuCI را در **System → System → Language and Style** روی فارسی بگذارید. برای ترجمهٔ منوها و صفحه‌های استاندارد LuCI، بستهٔ `luci-i18n-base-fa` را هم نصب کنید.
-
-### Verify
-
-```sh
-./scripts/check.sh root@192.168.1.1
-```
-
-This is read-only. It confirms that the files are in place, the theme is
-registered, LuCI serves the login page with the theme, and the router still
-reaches the internet.
-
-### Build as an OpenWrt package
-
-Copy this directory into the LuCI feed as
-`feeds/luci/themes/luci-theme-modern-wiz`, select it in `make menuconfig` under
-*LuCI > Themes* and build. The `Makefile` uses the feed's `luci.mk`.
-
-## Uninstall
-
-```sh
-./uninstall.sh root@192.168.1.1
-```
-
-This removes the theme's files and switches LuCI back to the theme that was
-active before.
-
-If LuCI ever fails to load, switch back by hand on the router:
-
-```sh
-uci set luci.main.mediaurlbase=/luci-static/bootstrap && uci commit luci
-```
-
-## What gets installed
-
-<details>
-<summary>Files and permissions</summary>
-
-<br>
-
-| Path on the router | Purpose |
-| --- | --- |
-| `/usr/share/ucode/luci/template/themes/modern-wiz/` | Header, footer and login templates |
-| `/www/luci-static/modern-wiz/` | Stylesheet, logo and font |
-| `/www/luci-static/resources/menu-modern-wiz.js` | Sidebar, tabs, breadcrumbs, dark toggle |
-| `/www/luci-static/resources/modern-wiz/overview.js` | Overview dashboard |
-| `/usr/share/rpcd/acl.d/luci-theme-modern-wiz.json` | Read-only permissions for the dashboard |
-| `/lib/upgrade/keep.d/luci-theme-modern-wiz` | Keeps the theme across `sysupgrade` |
-
-The ACL grants read access to interface status, device counters, DHCP leases,
-the list of Wi-Fi clients, mount points, board and system info, mwan3 status
-and the CPU temperature file. It grants no write access.
-
-</details>
-
-## FAQ
-
-<details>
-<summary>Why does the Overview page repeat some information?</summary>
-
-<br>
-
-The dashboard sits above LuCI's stock sections. Use each stock section's
-*Hide* button to collapse the ones you do not need.
-
-</details>
-
-<details>
-<summary>Why do some apps look only partly themed?</summary>
-
-<br>
-
-Apps that ship their own inline styles, such as dockerman and the statistics
-graphs, can only be partly restyled.
-
-</details>
-
-<details>
-<summary>Is the dashboard translated?</summary>
-
-<br>
-
-The dashboard and sign-in page follow the LuCI language. Persian uses a right-to-left layout. Install `luci-i18n-base-fa` for the standard LuCI pages and menus.
-
-</details>
-
-## Contributing
-
-Bug reports and pull requests are welcome. For a bug, please include your
-OpenWrt version, router model and a screenshot. Remove addresses, host names,
-SSIDs and MAC addresses before posting.
+<p dir="rtl">بسته‌های انتشار با SDK رسمی OpenWrt در GitHub Actions ساخته می‌شوند. برای ساخت در محیط توسعهٔ OpenWrt، سورس قالب را در مسیر <code>feeds/luci/themes/luci-theme-modern-wiz</code> قرار بده و آن را از بخش <b>LuCI → Themes</b> در <code>make menuconfig</code> انتخاب کن.</p>
 
 ## Credits
 
