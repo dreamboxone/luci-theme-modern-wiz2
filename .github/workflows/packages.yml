@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +37,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib gettext libncurses-dev libssl-dev rsync unzip zlib1g-dev file wget zstd
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib gettext libncurses-dev libssl-dev rsync unzip zlib1g-dev file wget zstd aria2
 
       - name: Build universal LuCI package
         shell: bash
@@ -53,7 +53,11 @@ jobs:
           sdk="$RUNNER_TEMP/openwrt-sdk"
           archive="openwrt-sdk-${OPENWRT_VERSION}-x86-64_gcc-${GCC_VERSION}_musl.Linux-x86_64.tar.zst"
           directory="https://downloads.openwrt.org/releases/$OPENWRT_VERSION/targets/x86/64"
-          curl --fail --location --retry 3 "$directory/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "Downloading the OpenWrt $OPENWRT_VERSION SDK."
+          aria2c --max-connection-per-server=16 --split=16 --min-split-size=4M \
+            --max-tries=5 --retry-wait=3 --connect-timeout=15 --timeout=45 \
+            --console-log-level=warn --summary-interval=20 \
+            --dir="$RUNNER_TEMP" --out="$archive" "$directory/$archive"
           echo "$SDK_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
           mkdir -p "$sdk"
           tar --zstd -xf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$sdk"
