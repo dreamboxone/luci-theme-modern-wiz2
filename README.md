@@ -1,4 +1,6 @@
-# ModernWiz for OpenWrt LuCI
+# ModernWiz 2 for OpenWrt LuCI
+
+[![Build OpenWrt packages](https://github.com/dreamboxone/luci-theme-modern-wiz2/actions/workflows/packages.yml/badge.svg)](https://github.com/dreamboxone/luci-theme-modern-wiz2/actions/workflows/packages.yml)
 
 [فارسی](#فارسی) · [English](#english) · [Releases / بسته‌های نصب](https://github.com/dreamboxone/luci-theme-modern-wiz2/releases)
 
@@ -50,6 +52,22 @@ opkg install /tmp/modernwiz.ipk
 زبان LuCI را در **Language and Style** روی **فارسی** یا **English** بگذار. داشبورد و صفحهٔ ورود از زبان LuCI پیروی می‌کنند و در حالت فارسی راست‌به‌چپ هستند. برای فارسی شدن منوها و صفحه‌های استاندارد LuCI، بستهٔ `luci-i18n-base-fa` را هم نصب کن.
 
 قالب به `luci-theme-bootstrap` نیاز دارد که مدیر بسته می‌تواند آن را از مخازن OpenWrt نصب کند. بستهٔ `luci-mod-status` برای تاریخچهٔ ترافیک و `luci-app-mwan3` برای نمایش سیاست‌های چندمسیره اختیاری‌اند. فونت انگلیسی Figtree و فونت فارسی استعداد (Estedad Variable) با فرمت WOFF2 در بسته قرار دارند و آفلاین کار می‌کنند. در نصب اولیه، اگر زبان مشخصی انتخاب نشده یا روی خودکار باشد، زبان پیش‌فرض انگلیسی است؛ انتخاب صریح کاربر حفظ می‌شود. در موبایل، اندازهٔ نوشته‌ها، فرم ورود، کارت‌ها و منوی پایین بهینه شده‌اند. فونت استعداد تحت مجوز SIL OFL 1.1 از [مخزن رسمی](https://github.com/aminabedi68/Estedad) استفاده شده است.
+
+### نصب ترجمهٔ استاندارد LuCI (اختیاری)
+
+برای فارسی شدن بخش‌های استاندارد LuCI، دستور مناسب نسخهٔ روتر را روی SSH اجرا کن.
+
+</div>
+
+```sh
+# OpenWrt 25.12
+apk update && apk add luci-i18n-base-fa
+
+# OpenWrt 24.10
+opkg update && opkg install luci-i18n-base-fa
+```
+
+<div dir="rtl">
 
 ### حذف قالب
 
@@ -127,6 +145,18 @@ Select **Persian** or **English** in **Language and Style**. The ModernWiz dashb
 
 The theme requires `luci-theme-bootstrap`. The package manager can resolve it from the router's OpenWrt repositories. The optional `luci-mod-status` supplies traffic history and `luci-app-mwan3` supplies policy indicators. The dashboard can use interface counters when traffic history is unavailable. Fonts are included and work offline.
 
+### Optional LuCI translation package
+
+For standard LuCI pages, install the Persian translation using the appropriate package manager:
+
+```sh
+# OpenWrt 25.12
+apk update && apk add luci-i18n-base-fa
+
+# OpenWrt 24.10
+opkg update && opkg install luci-i18n-base-fa
+```
+
 ### Uninstall
 
 Select **Bootstrap** in **Language and Style** before removing ModernWiz. If LuCI is unavailable, connect over SSH and restore Bootstrap:
@@ -165,7 +195,7 @@ The GitHub Actions workflow builds the release packages with the OpenWrt SDK. To
 
 <p dir="rtl">بسته‌های انتشار با SDK رسمی OpenWrt در GitHub Actions ساخته می‌شوند. برای ساخت در محیط توسعهٔ OpenWrt، سورس قالب را در مسیر <code>feeds/luci/themes/luci-theme-modern-wiz</code> قرار بده و آن را از بخش <b>LuCI → Themes</b> در <code>make menuconfig</code> انتخاب کن.</p>
 
-## Credits
+## Credits · پدیدآورندگان
 
 - Original ModernWiz theme by [Shubhobrat Aroy](https://github.com/shubhobrataroy).
 
@@ -175,6 +205,10 @@ The GitHub Actions workflow builds the release packages with the OpenWrt SDK. To
   the SIL Open Font License 1.1
   ([OFL.txt](root/www/luci-static/modern-wiz/fonts/OFL.txt)).
 
-## License
+- [Estedad](https://github.com/aminabedi68/Estedad) by the Estedad Project Authors, under SIL OFL 1.1 ([font license](root/www/luci-static/modern-wiz/fonts/OFL-Estedad.txt)).
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+## License · مجوز
+
+Theme: Apache License 2.0 ([LICENSE](LICENSE)). Bundled fonts: SIL OFL 1.1, with separate license files.
+
+<p dir="rtl">کد قالب تحت مجوز Apache 2.0 و فونت‌های همراه آن تحت مجوز SIL OFL 1.1 منتشر می‌شوند. مجوز هر فونت در پوشهٔ fonts قرار دارد.</p>
