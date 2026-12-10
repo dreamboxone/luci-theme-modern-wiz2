@@ -5,7 +5,7 @@
 -#}
 
 {%
-	const fa = dispatcher.lang == 'fa';
+	const fa = dispatcher.lang == 'fa' || dispatcher.lang == 'fa-ir' || dispatcher.lang == 'fa_IR';
 	const board = ubus.call('system', 'board');
 -%}
 
@@ -33,10 +33,10 @@
 			{% endif %}
 
 			<label for="luci_username">{{ fa ? 'نام کاربری' : _('Username') }}
-				<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser, true) }}">
+				<input dir="ltr" name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser, true) }}">
 			</label>
 			<label for="luci_password">{{ fa ? 'گذرواژه' : _('Password') }}
-				<input name="luci_password" id="luci_password" type="password" autocomplete="current-password">
+				<input dir="ltr" name="luci_password" id="luci_password" type="password" autocomplete="current-password">
 			</label>
 
 			<button type="submit" class="btn cbi-button-positive important">{{ fa ? 'ورود' : _('Log in') }}</button>

@@ -11,8 +11,8 @@
 	import { getuid, getspnam } from 'luci.core';
 
 	const boardinfo = ubus.call('system', 'board');
-	const mwzv = '1.1.0';
-	const fa = dispatcher.lang == 'fa';
+	const mwzv = '1.2.0';
+	const fa = dispatcher.lang == 'fa' || dispatcher.lang == 'fa-ir' || dispatcher.lang == 'fa_IR';
 	const dark_label = fa ? 'تغییر حالت روشن و تیره' : 'Toggle dark mode';
 	const bootstrap = replace(media, /\/[^\/]+$/, '/bootstrap');
 
@@ -20,7 +20,7 @@
 -%}
 
 <!DOCTYPE html>
-<html lang="{{ dispatcher.lang }}" dir="{{ fa ? 'rtl' : 'ltr' }}">
+<html lang="{{ fa ? 'fa' : dispatcher.lang }}" dir="{{ fa ? 'rtl' : 'ltr' }}">
 	<head>
 		<meta charset="utf-8">
 		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>

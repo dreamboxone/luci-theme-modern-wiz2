@@ -20,6 +20,8 @@ ssh "$R" '
 		/www/luci-static/modern-wiz/modern-wiz.css \
 		/www/luci-static/modern-wiz/logo.svg \
 		/www/luci-static/modern-wiz/fonts/figtree-latin-wght-normal.woff2 \
+		/www/luci-static/modern-wiz/fonts/estedad-wght.woff2 \
+		/www/luci-static/modern-wiz/fonts/OFL-Estedad.txt \
 		/www/luci-static/resources/menu-modern-wiz.js \
 		/www/luci-static/resources/modern-wiz/overview.js \
 		/usr/share/rpcd/acl.d/luci-theme-modern-wiz.json \

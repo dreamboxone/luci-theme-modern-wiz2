@@ -83,7 +83,7 @@ const persian = {
 };
 
 function tr(message) {
-	return document.documentElement.lang === 'fa' ? (persian[message] || _(message)) : _(message);
+	return /^fa(?:[-_]|$)/i.test(document.documentElement.lang) ? (persian[message] || _(message)) : _(message);
 }
 
 function duration(sec) {

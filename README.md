@@ -49,7 +49,7 @@ opkg install /tmp/modernwiz.ipk
 
 زبان LuCI را در **Language and Style** روی **فارسی** یا **English** بگذار. داشبورد و صفحهٔ ورود از زبان LuCI پیروی می‌کنند و در حالت فارسی راست‌به‌چپ هستند. برای فارسی شدن منوها و صفحه‌های استاندارد LuCI، بستهٔ `luci-i18n-base-fa` را هم نصب کن.
 
-قالب به `luci-theme-bootstrap` نیاز دارد که مدیر بسته می‌تواند آن را از مخازن OpenWrt نصب کند. بستهٔ `luci-mod-status` برای تاریخچهٔ ترافیک و `luci-app-mwan3` برای نمایش سیاست‌های چندمسیره اختیاری‌اند. فونت قالب داخل بسته است و آفلاین کار می‌کند.
+قالب به `luci-theme-bootstrap` نیاز دارد که مدیر بسته می‌تواند آن را از مخازن OpenWrt نصب کند. بستهٔ `luci-mod-status` برای تاریخچهٔ ترافیک و `luci-app-mwan3` برای نمایش سیاست‌های چندمسیره اختیاری‌اند. فونت انگلیسی Figtree و فونت فارسی استعداد (Estedad Variable) با فرمت WOFF2 در بسته قرار دارند و آفلاین کار می‌کنند. در نصب اولیه، اگر زبان مشخصی انتخاب نشده یا روی خودکار باشد، زبان پیش‌فرض انگلیسی است؛ انتخاب صریح کاربر حفظ می‌شود. در موبایل، اندازهٔ نوشته‌ها، فرم ورود، کارت‌ها و منوی پایین بهینه شده‌اند. فونت استعداد تحت مجوز SIL OFL 1.1 از [مخزن رسمی](https://github.com/aminabedi68/Estedad) استفاده شده است.
 
 ### حذف قالب
 
@@ -120,6 +120,8 @@ opkg install /tmp/modernwiz.ipk
 After installation, select **ModernWiz** under **System → System → Language and Style** if another theme is active. Reload LuCI, then sign out and back in so the dashboard can read its data.
 
 ### Language and requirements
+
+Figtree (Latin) and Estedad (Persian, variable WOFF2) are bundled locally, without a CDN. On first activation, English is selected if LuCI has no explicit language or uses Auto; explicit language preferences are retained. Mobile sign-in, cards, navigation and form typography are responsive. Estedad is distributed under SIL OFL 1.1 from its [official repository](https://github.com/aminabedi68/Estedad).
 
 Select **Persian** or **English** in **Language and Style**. The ModernWiz dashboard and sign-in page follow the LuCI language. Persian uses a right-to-left layout. Install the OpenWrt package `luci-i18n-base-fa` for translations of the standard LuCI menus and pages.
 

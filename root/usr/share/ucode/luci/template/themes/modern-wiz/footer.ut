@@ -7,7 +7,7 @@
 				</div>
 				<footer>
 					<span>
-						{{ dispatcher.lang == 'fa' ? 'بر پایهٔ' : 'Powered by' }}
+						{{ (dispatcher.lang == 'fa' || dispatcher.lang == 'fa-ir' || dispatcher.lang == 'fa_IR') ? 'بر پایهٔ' : 'Powered by' }}
 						<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
 							{{ version.luciname }} ({{ version.luciversion }})</a>
 						/

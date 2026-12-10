@@ -11,7 +11,11 @@ uci -q batch <<-EOF
 	commit luci
 EOF
 
+# Use English by default on first activation; preserve an explicitly selected language.
 if [ "$PKG_UPGRADE" != 1 ] && [ "$MODERN_WIZ_NO_ACTIVATE" != 1 ]; then
+	case "$(uci -q get luci.main.lang)" in
+		''|auto) uci -q set luci.main.lang=en ;;
+	esac
 	uci -q batch <<-EOF
 		set luci.main.mediaurlbase=/luci-static/modern-wiz
 		commit luci
